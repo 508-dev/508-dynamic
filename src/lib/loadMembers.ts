@@ -31,6 +31,14 @@ const MEMBERS_MAX_PAGES = 10;
 // "Candidate / Member" are left out.
 const ACTIVE_MEMBER_TYPES: readonly string[] = ["Member"];
 
+// Members with no public description and no description have nothing to show
+// under their name, so they're left out.
+function hasDescription(member: LoadedMember): boolean {
+  return Boolean(
+    member.publicDescription?.trim() || member.description?.trim(),
+  );
+}
+
 // Only request the fields the site renders, not private CRM fields.
 const MEMBER_FIELDS = [
   "id",
@@ -165,12 +173,15 @@ export async function loadMembers(
       }
     }
 
-    // The CRM query already filters by type; this guards against it being ignored.
+    // The CRM query already filters by type; the type check guards against it
+    // being ignored.
     const list = items
       .map((item) => toLoadedMember(item))
       .filter(
         (item): item is LoadedMember =>
-          item !== null && ACTIVE_MEMBER_TYPES.includes(item.type),
+          item !== null &&
+          ACTIVE_MEMBER_TYPES.includes(item.type) &&
+          hasDescription(item),
       );
 
     return {
