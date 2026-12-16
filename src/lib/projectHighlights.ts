@@ -21,7 +21,7 @@ export const projectHighlights = [
   {
     name: "Paseo fork and plugins",
     description:
-      "We maintain our Paseo fork for Linux and macOS and various useful plugins.",
+      "Our Linux and macOS builds add usability improvements to Paseo. We also maintain various useful plugins.",
     sourceLinks: [
       { label: "Fork", repo: "https://github.com/508-dev/paseo" },
       { label: "Plugins", repo: "https://github.com/508-dev/paseo-plugins" },
