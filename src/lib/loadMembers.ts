@@ -23,6 +23,42 @@ interface LoadMembersResult {
 }
 
 const MEMBERS_FETCH_TIMEOUT_MS = 5000;
+// EspoCRM returns at most 200 records per list request, so we page through.
+const MEMBERS_PAGE_SIZE = 200;
+const MEMBERS_MAX_PAGES = 10;
+
+// CRM Contact types shown on the site. "Inactive Member", "Prospect" and
+// "Candidate / Member" are left out.
+const ACTIVE_MEMBER_TYPES: readonly string[] = ["Member"];
+
+// Only request the fields the site renders, not private CRM fields.
+const MEMBER_FIELDS = [
+  "id",
+  "name",
+  "description",
+  "skills",
+  "type",
+  "publicPhotoId",
+  "publicPhotoName",
+  "publicDescription",
+  "publicLink",
+  "cWebsiteLink",
+  "cLinkedIn",
+  "cPublicJobTitle",
+];
+
+function buildMembersUrl(rootApi: string, offset: number): URL {
+  const url = new URL("/api/v1/Contact", rootApi);
+  url.searchParams.set("maxSize", String(MEMBERS_PAGE_SIZE));
+  url.searchParams.set("offset", String(offset));
+  url.searchParams.set("select", MEMBER_FIELDS.join(","));
+  url.searchParams.set("where[0][type]", "in");
+  url.searchParams.set("where[0][attribute]", "type");
+  for (const type of ACTIVE_MEMBER_TYPES) {
+    url.searchParams.append("where[0][value][]", type);
+  }
+  return url;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -73,6 +109,37 @@ function toLoadedMember(value: unknown): LoadedMember | null {
   };
 }
 
+async function fetchMembersPage(
+  rootApi: string,
+  apiKey: string,
+  offset: number,
+): Promise<unknown[] | null> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    MEMBERS_FETCH_TIMEOUT_MS,
+  );
+
+  try {
+    const response = await fetch(buildMembersUrl(rootApi, offset), {
+      headers: {
+        "X-api-key": apiKey,
+      },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as MembersApiResponse;
+
+    return Array.isArray(data.list) ? data.list : null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function loadMembers(
   rootApi?: string,
   apiKey?: string,
@@ -82,41 +149,34 @@ export async function loadMembers(
   }
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(
-      () => controller.abort(),
-      MEMBERS_FETCH_TIMEOUT_MS,
-    );
+    const items: unknown[] = [];
 
-    try {
-      const response = await fetch(new URL("/api/v1/Contact", rootApi), {
-        headers: {
-          "X-api-key": apiKey,
-        },
-        signal: controller.signal,
-      });
+    for (let page = 0; page < MEMBERS_MAX_PAGES; page++) {
+      const batch = await fetchMembersPage(rootApi, apiKey, items.length);
 
-      if (!response.ok) {
+      if (batch === null) {
         return { list: [], loaded: false };
       }
 
-      const data = (await response.json()) as MembersApiResponse;
+      items.push(...batch);
 
-      if (!Array.isArray(data.list)) {
-        return { list: [], loaded: false };
+      if (batch.length < MEMBERS_PAGE_SIZE) {
+        break;
       }
-
-      const list = data.list
-        .map((item) => toLoadedMember(item))
-        .filter((item): item is LoadedMember => item !== null);
-
-      return {
-        list,
-        loaded: data.list.length === 0 || list.length > 0,
-      };
-    } finally {
-      clearTimeout(timeoutId);
     }
+
+    // The CRM query already filters by type; this guards against it being ignored.
+    const list = items
+      .map((item) => toLoadedMember(item))
+      .filter(
+        (item): item is LoadedMember =>
+          item !== null && ACTIVE_MEMBER_TYPES.includes(item.type),
+      );
+
+    return {
+      list,
+      loaded: items.length === 0 || list.length > 0,
+    };
   } catch {
     return { list: [], loaded: false };
   }
