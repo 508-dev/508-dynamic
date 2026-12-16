@@ -19,6 +19,7 @@ type Project = {
   }[];
   note?: string;
   screenshot?: string;
+  icon?: string;
 };
 
 const projects: Project[] = [
@@ -369,6 +370,11 @@ const openSourceStructuredData = {
           {
             featuredProjects.map((project) => (
               <article class="flex min-h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md">
+                {project.icon && (
+                  <div class="grid aspect-[16/9] place-items-center border-b border-gray-200 bg-slate-100">
+                    <img src={project.icon} alt="" width="96" height="96" />
+                  </div>
+                )}
                 {project.screenshot && (
                   <div class="border-b border-gray-200 bg-slate-100">
                     <img

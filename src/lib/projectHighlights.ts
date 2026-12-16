@@ -3,7 +3,7 @@ export const projectHighlights = [
     name: "Soundboard",
     description:
       "Mix looping audio files on Android, even offline. Layer rain over café chatter and adjust the volume of each sound independently.",
-    repo: "https://github.com/508-dev/soundboard",
+    sourceLinks: [{ label: "Source", repo: "https://github.com/508-dev/soundboard" }],
     tags: ["Kotlin", "Android"],
     links: [
       {
@@ -19,19 +19,16 @@ export const projectHighlights = [
     screenshot: "/open-source/soundboard.png",
   },
   {
-    name: "Paseo fork",
+    name: "Paseo fork and plugins",
     description:
-      "Run coding agents on your computer and steer them from your phone. We maintain community builds of Paseo for Linux and macOS.",
-    repo: "https://github.com/508-dev/paseo",
-    tags: ["Linux", "macOS"],
-    featured: true,
-  },
-  {
-    name: "Paseo plugins",
-    description:
-      "Start a workspace from a GitHub issue, follow pull request checks, or see which agents need your input. Install each plugin separately.",
-    repo: "https://github.com/508-dev/paseo-plugins",
-    tags: ["Paseo", "GitHub"],
+      "We maintain Paseo builds for Linux and macOS. Our plugins let you start a workspace from a GitHub issue, track pull request checks, and see which coding agents need your input.",
+    sourceLinks: [
+      { label: "Fork", repo: "https://github.com/508-dev/paseo" },
+      { label: "Plugins", repo: "https://github.com/508-dev/paseo-plugins" },
+    ],
+    // getpaseo/paseo, packages/app/assets/images/favicon-dark.svg (see paseo-LICENSE.txt)
+    icon: "/open-source/paseo.svg",
+    tags: ["Linux", "macOS", "GitHub"],
     featured: true,
   },
 ];

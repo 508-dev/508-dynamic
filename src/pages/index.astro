@@ -150,16 +150,22 @@ const homepageStructuredData = {
             All open source projects <span aria-hidden="true">→</span>
           </a>
         </div>
-        <div class="my-10 grid gap-8 lg:grid-cols-3 lg:gap-12">
+        <div class="my-10 grid gap-6 md:grid-cols-2">
           {
-            projectHighlights.map(({ name, description, repo }) => (
-              <article>
-                <h3 class="text-xl font-semibold">
-                  <a href={repo} class="hover:text-cyan-300">
-                    {name} <span class="text-cyan-300" aria-hidden="true">↗</span>
-                  </a>
+            projectHighlights.map(({ name, description, icon, sourceLinks }) => (
+              <article class="flex flex-col rounded-xl border border-slate-700 bg-slate-900 p-6">
+                <h3 class="flex min-h-10 items-center gap-3 text-xl font-semibold">
+                  {icon && <img src={icon} alt="" width="40" height="40" />}
+                  {name}
                 </h3>
-                <p class="mt-3 leading-7 text-slate-300">{description}</p>
+                <p class="mt-3 flex-1 leading-7 text-slate-300">{description}</p>
+                <div class="mt-5 flex gap-6 font-semibold text-cyan-300">
+                  {sourceLinks.map(({ label, repo }) => (
+                    <a href={repo} class="hover:underline">
+                      {label} <span aria-hidden="true">→</span>
+                    </a>
+                  ))}
+                </div>
               </article>
             ))
           }
