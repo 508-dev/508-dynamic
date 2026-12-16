@@ -7,6 +7,7 @@ import Expertise from "../components/Expertise.astro";
 import AINative from "../components/AINative.astro";
 import { getEntry } from "astro:content";
 import Industries from "../components/Industries.astro";
+import { projectHighlights } from "../lib/projectHighlights";
 import { loadMembers } from "../lib/loadMembers";
 const homepageEntry = await getEntry("data", "homepage");
 
@@ -139,6 +140,47 @@ const homepageStructuredData = {
       </div>
     </div>
     <AINative fields={fields} />
+    <div id="projects" class="bg-slate-950 py-16 text-white sm:py-20">
+      <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+            Open source at 508.dev
+          </h2>
+          <a class="font-semibold text-cyan-300 hover:underline" href="/open-source">
+            All open source projects <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="my-10 grid gap-6 md:grid-cols-2">
+          {
+            projectHighlights.map(({ name, description, icon, sourceLinks }) => (
+              <article class="flex flex-col rounded-xl border border-slate-700 bg-slate-900 p-6">
+                <h3 class="flex min-h-10 items-center gap-3 text-xl font-semibold">
+                  {icon && <img src={icon} alt="" width="40" height="40" />}
+                  {name}
+                </h3>
+                <p class="mt-3 flex-1 leading-7 text-slate-300">{description}</p>
+                <div class="mt-5 flex gap-6 font-semibold text-cyan-300">
+                  {sourceLinks.map(({ label, repo }) => (
+                    <a href={repo} class="hover:underline">
+                      {label} <span aria-hidden="true">→</span>
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <aside class="border-t border-slate-700 pt-8">
+          <p class="text-sm font-semibold uppercase tracking-widest text-amber-300">
+            Coming soon · Closed source
+          </p>
+          <h2 class="mt-3 text-xl font-semibold">Devbox Cloud</h2>
+          <p class="mt-2 leading-7 text-slate-300">
+            Give your coding agents a persistent development environment in the cloud.
+          </p>
+        </aside>
+      </div>
+    </div>
     <Methodology fields={fields} sections={sections} />
     <Principles fields={fields} />
     <Expertise fields={fields} members={members} />
