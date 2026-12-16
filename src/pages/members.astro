@@ -347,13 +347,9 @@ members.sort((a: MemberType, b: MemberType) => {
           class="mx-auto mt-20 grid max-w-2xl grid-cols-1 gap-x-6 gap-y-20 sm:grid-cols-2 lg:max-w-4xl lg:gap-x-8 xl:max-w-none"
         >
           {
-            members
-              .filter((member) => {
-                return member.type === "Candidate / Member" || member.type === "Member";
-              })
-              .map((member) => {
-                return <Member {...member} />;
-              })
+            members.map((member) => {
+              return <Member {...member} />;
+            })
           }
 
           <!-- More people... -->
