@@ -1,7 +1,7 @@
 export const desktopApps = [
   {
     slug: "508code",
-    name: "508code",
+    name: "508 Code",
     icon: "/508logo.png",
     description:
       "Work with a coding agent, review its changes and run a terminal alongside your local project.",
