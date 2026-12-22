@@ -1,0 +1,108 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { desktopApps } from "../../lib/desktopApps";
+
+export function getStaticPaths() {
+  return desktopApps.map((app) => ({
+    params: { slug: app.slug },
+    props: { app },
+  }));
+}
+const { app } = Astro.props;
+const assets = `${app.repo}/releases/download/${app.tag}`;
+---
+
+<Layout
+  title={`${app.name} downloads | 508.dev`}
+  description={app.description}
+  data-theme="light"
+>
+  <main class="bg-white text-slate-950">
+    <section class="bg-slate-950 text-white">
+      <div class="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+        <a
+          href="/open-source"
+          class="text-sm font-semibold text-cyan-300 hover:underline"
+          >← Open source</a
+        >
+        <div class="mt-8 flex items-center gap-4">
+          <img
+            src={app.icon}
+            alt=""
+            width="56"
+            height="56"
+            class="rounded-xl bg-white"
+          />
+          <h1 class="text-3xl font-bold sm:text-5xl">{app.name}</h1>
+        </div>
+        <p class="mt-6 max-w-2xl text-xl leading-8 text-slate-200">
+          {app.description}
+        </p>
+        <p class="mt-4 max-w-2xl leading-7 text-slate-300">{app.detail}</p>
+      </div>
+    </section>
+    <section class="mx-auto max-w-4xl px-6 py-10 sm:py-14">
+      <h2 class="text-2xl font-bold">Download {app.version}</h2>
+      <p class="mt-3 max-w-2xl leading-7 text-slate-700">{app.caution}</p>
+      <div class="my-6 flex flex-wrap gap-3">
+        {
+          app.downloads.map(({ file, platform }) => (
+            <a
+              class="rounded-md bg-cyan-400 px-5 py-3 font-semibold hover:bg-cyan-300"
+              href={`${assets}/${file}`}
+            >
+              {platform} · {file.endsWith(".dmg") ? "DMG" : "AppImage"} ↓
+            </a>
+          ))
+        }
+      </div>
+      <div class="flex flex-wrap gap-x-6 gap-y-3 font-semibold text-cyan-800">
+        <a class="hover:underline" href={`${app.repo}/releases/tag/${app.tag}`}
+          >Release notes</a
+        >
+        <a class="hover:underline" href={`${assets}/SHA256SUMS`}
+          >SHA-256 checksums</a
+        >
+      </div>
+      <h2 class="mt-10 border-t border-gray-200 pt-8 text-2xl font-bold">
+        First run
+      </h2>
+      <ol
+        class="mt-4 max-w-2xl list-decimal space-y-3 pl-5 leading-7 text-slate-700"
+      >
+        <li>
+          Compare the file’s SHA-256 hash with the linked checksums before
+          opening it.
+        </li>
+        <li>
+          On Linux, mark the AppImage as executable in file properties and open
+          it. {
+            app.slug === "paseo" &&
+              "On Mac, quit Paseo, open the DMG and drag the app into Applications. Back up your existing installation first."
+          }
+        </li>
+        <li>{app.start}</li>
+      </ol>
+      <p class="mt-5 text-slate-700">
+        Update manually by replacing the app. To uninstall, remove the app. This
+        leaves your profile in place.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-5 font-semibold text-cyan-800">
+        <a class="hover:underline" href={app.repo}>Source code</a>
+        {
+          app.slug === "paseo" && (
+            <a
+              class="hover:underline"
+              href="https://github.com/508-dev/paseo-plugins"
+            >
+              Paseo plugins
+            </a>
+          )
+        }
+        <a class="hover:underline" href={`${app.repo}/issues`}
+          >Report an issue</a
+        >
+      </div>
+    </section>
+  </main>
+</Layout>
