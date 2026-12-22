@@ -1,0 +1,72 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { desktopApps } from "../lib/desktopApps";
+---
+
+<Layout
+  title="Developer tools | 508.dev"
+  description="Download 508 Code and 508 Paseo, and see what’s coming in Devbox."
+  data-theme="light"
+>
+  <main class="bg-slate-950 text-white">
+    <div class="mx-auto max-w-6xl px-6 py-12 sm:py-20">
+      <p class="text-sm font-semibold uppercase tracking-wider text-cyan-300">
+        Built by the 508.dev co-op
+      </p>
+      <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
+        Developer tools
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+        We build these tools for our daily work, from reviewing a change on a
+        laptop to managing agents across remote machines.
+      </p>
+      <div class="mt-10 grid gap-5 md:grid-cols-2">
+        {
+          desktopApps.map((app) => (
+            <article class="flex flex-col rounded-xl border border-slate-700 bg-slate-900 p-6 sm:p-8">
+              <div class="flex items-center gap-4">
+                <img
+                  src={app.icon}
+                  alt=""
+                  width="48"
+                  height="48"
+                  class="rounded-lg bg-white"
+                />
+                <h2 class="text-2xl font-bold">{app.name}</h2>
+              </div>
+              <p class="my-5 flex-1 leading-7 text-slate-300">
+                {app.description}
+              </p>
+              <a
+                class="self-start rounded-md bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-300"
+                href={`/open-source/${app.slug}`}
+              >
+                {app.slug === "508code"
+                  ? "Download Linux preview"
+                  : "Download for Mac or Linux"}{" "}
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <article class="mt-5 rounded-xl border border-slate-700 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-4">
+          <h2 class="text-2xl font-bold">Devbox</h2>
+          <span
+            class="rounded-full bg-cyan-300/10 px-3 py-1 text-sm font-semibold text-cyan-300"
+            >Coming soon</span
+          >
+        </div>
+        <p class="mt-3 leading-7 text-slate-300">
+          Run your project on a remote Linux machine. Use your laptop’s editor
+          and preview the app in your browser.
+        </p>
+      </article>
+      <a
+        class="mt-8 inline-block font-semibold text-cyan-300 hover:underline"
+        href="/open-source">All open source projects →</a
+      >
+    </div>
+  </main>
+</Layout>
