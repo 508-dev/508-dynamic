@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { projectHighlights } from "../lib/projectHighlights";
+import { desktopApps } from "../lib/desktopApps";
 
 type Project = {
   name: string;
@@ -23,7 +24,11 @@ type Project = {
 };
 
 const projects: Project[] = [
-  ...projectHighlights,
+  ...projectHighlights.filter(
+    (project) => !desktopApps.some((app) =>
+      project.sourceLinks.some((link) => link.repo === app.repo)
+    )
+  ),
   {
     name: "508 Devkit",
     description:
@@ -256,7 +261,18 @@ const getProjectSourceLinks = (project: Project) =>
   (project.repo ? [{ label: "Source", repo: project.repo }] : []);
 
 const description =
-  "Explore Soundboard for Android, our Paseo fork and plugins for coding agents, and more open source projects from 508.dev.";
+  "Download 508code and 508 Paseo, try Soundboard for Android and explore our open source projects.";
+
+const listings = [
+  ...desktopApps.map(({ name, description, slug }) => ({
+    name, description, url: `https://508.dev/open-source/${slug}`,
+  })),
+  ...projects.map((project) => ({
+    name: project.name,
+    description: project.description,
+    url: project.repo ?? project.sourceLinks?.[0]?.repo ?? project.url,
+  })),
+];
 
 const openSourceStructuredData = {
   "@context": "https://schema.org",
@@ -266,12 +282,10 @@ const openSourceStructuredData = {
   description,
   mainEntity: {
     "@type": "ItemList",
-    itemListElement: projects.map((project, index) => ({
+    itemListElement: listings.map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: project.repo ?? project.sourceLinks?.[0]?.repo ?? project.url,
-      name: project.name,
-      description: project.description,
+      ...project,
     })),
   },
 };
@@ -287,9 +301,9 @@ const openSourceStructuredData = {
   <main class="bg-white">
     <section class="border-b border-gray-200 bg-slate-950 text-white">
       <div
-        class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-20 sm:py-24 lg:grid-cols-[1fr_26rem] lg:px-8"
+        class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-8 sm:py-16 lg:grid-cols-[1fr_30rem] lg:gap-y-0 lg:px-8"
       >
-        <div class="min-w-0 max-w-3xl">
+        <div class="contents lg:block"><div class="min-w-0 max-w-3xl">
           <p class="text-sm font-semibold uppercase text-cyan-300">
             Free Software
           </p>
@@ -303,7 +317,7 @@ const openSourceStructuredData = {
             open source projects in that spirit, and contributions are a way to
             learn how we work.
           </p>
-          <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+          </div><div class="order-last flex flex-col gap-3 sm:flex-row lg:mt-10">
             <a
               href={githubOrgUrl}
               class="inline-flex w-full items-center justify-center rounded-md bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm hover:bg-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:w-auto"
@@ -330,24 +344,19 @@ const openSourceStructuredData = {
           </div>
         </div>
 
-        <div
-          class="min-w-0 self-end rounded-lg border border-white/10 bg-white/5 p-5 shadow-2xl"
-        >
-          <div class="flex items-center gap-2 border-b border-white/10 pb-4">
-            <span class="h-3 w-3 rounded-full bg-red-400"></span>
-            <span class="h-3 w-3 rounded-full bg-amber-300"></span>
-            <span class="h-3 w-3 rounded-full bg-emerald-400"></span>
-          </div>
-          <div
-            class="mt-5 space-y-4 break-words font-mono text-sm leading-6 text-slate-300"
-          >
-            <p><span class="text-cyan-300">$</span> gh repo list 508-dev</p>
-            <p class="text-white">{projects.length} public projects</p>
-            <p>
-              <span class="text-cyan-300">{featuredProjects.length}</span>
-              featured projects
-            </p>
-          </div>
+        <div class="grid gap-4 self-center">
+          {desktopApps.map((app) => (
+            <a href={`/open-source/${app.slug}`} class="group flex items-start gap-4 rounded-xl border border-white/20 bg-white/5 p-5 hover:border-cyan-300 focus-visible:outline-cyan-300">
+              <img src={app.icon} width="44" height="44" alt="" class="rounded-lg bg-white" />
+              <div>
+                <h2 class="text-xl font-bold">{app.name}</h2>
+                <p class="mt-1 text-sm leading-6 text-slate-300">{app.description}</p>
+                <p class="mt-3 text-sm font-semibold text-cyan-300 group-hover:underline">
+                  {app.slug === "508code" ? "Download Linux preview" : "Download for Mac or Linux"} <span aria-hidden="true">→</span>
+                </p>
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </section>
@@ -362,7 +371,7 @@ const openSourceStructuredData = {
             Project highlights
           </h2>
           <p class="mt-5 text-base leading-7 text-gray-600">
-            Try Soundboard on Android or explore our Paseo builds and plugins.
+            Try Soundboard on Android or explore more projects from the co-op.
           </p>
         </div>
 
